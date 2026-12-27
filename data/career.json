@@ -1,0 +1,128 @@
+{
+  "site": {
+    "url": "https://robbdempsey.com",
+    "title": "Robb Dempsey | AI Engineer & Consultant",
+    "description": "Robb Dempsey is a lead AI engineer and consultant in the Nashville Metro Area. Former CTO with 20+ years of full-stack engineering across 7 industries. Agents, RAG, workflow automation and fractional CTO services."
+  },
+  "person": {
+    "name": "Robb Dempsey",
+    "headline": "Lead AI Engineer & Consultant",
+    "jobTitle": "Lead AI Engineer",
+    "subtitle": "Former CTO. 20+ years across 7 industries.",
+    "location": "Nashville Metro Area",
+    "bio": "Lead AI engineer and consultant. Former CTO with 20+ years of full-stack engineering across 7 industries. I build agents, RAG systems and LLM-driven automation, and I lead the teams that run them.",
+    "links": {
+      "linkedin": "https://www.linkedin.com/in/robbdempsey/",
+      "github": "https://github.com/robbdempsey"
+    },
+    "knowsAbout": ["AI engineering", "LLM agents", "Retrieval-augmented generation", "Model Context Protocol", "Workflow automation", "TypeScript", "Python", "C#", "AWS", "Fractional CTO"]
+  },
+  "services": [
+    { "name": "AI engineering", "summary": "Agents, RAG and LLM integrations taken from prototype to production." },
+    { "name": "Workflow automation", "summary": "Replace manual, multi-step back-office work with reliable, observable LLM-driven pipelines." },
+    { "name": "Fractional CTO", "summary": "Part-time technical leadership: architecture, hiring and delivery, from a former CTO." }
+  ],
+  "arc": [
+    { "label": "Support & services engineer", "note": "MessageMedia", "kind": "employment", "start": "2000-08", "end": "2002-03" },
+    { "label": "Senior engineer to development manager", "note": "Fishbowl: 18 to 150 people, $1M to $15M", "kind": "employment", "start": "2003-05", "end": "2011-03" },
+    { "label": "CTO", "note": "Solid Earth: new product, +41% users", "kind": "employment", "start": "2011-03", "end": "2015-03" },
+    { "label": "Independent full-stack engineer", "note": "9 contracts, 7 industries", "kind": "contract", "start": "2015-03", "end": "2023-01" },
+    { "label": "Lead AI engineer & consultant", "note": "AI-assisted from 2023, then AI engineering", "kind": "ai", "start": "2023-01", "end": "now" }
+  ],
+  "employment": [
+    {
+      "company": "Solid Earth",
+      "title": "Chief Technology Officer",
+      "period": "2011 to 2015",
+      "summary": "Turned around product development and led the creation of a new product, nominated for two industry innovation awards. First new revenue in 4 years and 41% user growth. Acquired in 2017.",
+      "stack": ["C#", "Angular", "Node.js"]
+    },
+    {
+      "company": "Fishbowl",
+      "title": "Senior Engineer to Development Manager",
+      "period": "2003 to 2011",
+      "summary": "At VC-backed Fishbowl, scaled from 18 to 150 employees and from $1M to $15M annual revenue. The last product my 13-person team built grew revenue 30% for four straight years. Acquired in 2017 by STG Partners.",
+      "stack": ["C#", "ASP.NET", "Perl"]
+    },
+    {
+      "company": "MessageMedia",
+      "title": "Professional Services Engineer / Consultant",
+      "period": "2000 to 2002",
+      "summary": "Implemented and supported the UnityMail email marketing platform for US and European clients. Built an upsell product that produced top-line revenue.",
+      "stack": []
+    }
+  ],
+  "engagements": [
+    {
+      "label": "Fundraising Platform",
+      "role": "Lead AI engineer",
+      "startYear": 2024,
+      "months": 36,
+      "ongoing": true,
+      "aiEngineeringFromMonth": 14,
+      "aiAssisted": { "fromMonth": 12, "toMonth": 22 },
+      "summary": "Full-stack work from January 2024, then AI engineering from March 2025. Built agents, RAG, MCP servers and LLM-driven automated pipelines. AI-assisted development throughout 2025 until November.",
+      "stack": ["TypeScript", "C#", "Python", "Agents", "RAG", "MCP", "LLM pipelines"]
+    },
+    {
+      "label": "Parking Management Platform",
+      "role": "Full-stack engineer",
+      "startYear": 2023,
+      "months": 18,
+      "aiAssisted": { "fromMonth": 6, "toMonth": 18 },
+      "summary": "Built an accounting system that reconciled every parked vehicle, contract and reservation, integrated with Sage Accounting. Delivered the first reconciled reporting for clients. AI-assisted development for the last 12 months.",
+      "stack": ["TypeScript", "AWS", "Sage Accounting"]
+    },
+    {
+      "label": "E-commerce Product Discovery",
+      "role": "Full-stack engineer",
+      "startYear": 2022,
+      "months": 24,
+      "aiAssisted": { "fromMonth": 16, "toMonth": 24 },
+      "summary": "Led the design and build, with a globally distributed team, of a headless product-discovery solution: backend APIs, data persistence and storefront product listing pages with left-hand navigation referencing inventory, for major US and UK retailers. Used ChatGPT to help with the TypeScript implementation in the final 8 months. The product landed the start-up's first three client contracts.",
+      "stack": ["React", "TypeScript", "PostgreSQL", "GraphQL", "Shopify", "NestJS", "Elasticsearch", "BigCommerce", "Redis", "ChatGPT"]
+    },
+    {
+      "label": "Financial Technology Platform",
+      "role": "Full-stack engineer",
+      "months": 24,
+      "summary": "Greenfield subscription billing platform for residential home-services companies, built to lift billing from their back offices. Wrapped up with the first paying customer on the platform.",
+      "stack": ["React", "Node.js", "AWS", "Serverless", "GraphQL", "Lambda", "DynamoDB", "SQS", "Apollo"]
+    },
+    {
+      "label": "Library Management System",
+      "role": "Full-stack engineer",
+      "months": 6,
+      "summary": "Designed and built a messaging application for an existing library management platform, with a data management backend on AWS Pinpoint and a React/TypeScript UI built with product and design teams.",
+      "stack": ["React", "Node.js", "AWS", "PostgreSQL", "TypeScript"]
+    },
+    {
+      "label": "Medical Device Supply Platform",
+      "role": "Backend engineer",
+      "months": 12,
+      "summary": "Worked with Operations to define business rules for filing insurance claims, then built a RESTful API that enforced them for partner systems referring fulfillment orders.",
+      "stack": ["Scala", "REST"]
+    },
+    {
+      "label": "Human Capital Management",
+      "role": "Backend engineer",
+      "months": 18,
+      "summary": "Orchestration and data persistence in an event-driven architecture, with frontend and backend systems for querying PII data.",
+      "stack": ["React", "Node.js", "PostgreSQL", "Docker", "REST"]
+    },
+    {
+      "label": "Gaming Platform",
+      "role": "Full-stack engineer",
+      "months": 3,
+      "summary": "Implemented third-party SDKs for streaming video content to groups of friends.",
+      "stack": ["React", "Next.js", "Stripe"]
+    },
+    {
+      "label": "Health Insurance",
+      "role": "Backend engineer",
+      "months": 6,
+      "summary": "Built a backend proxy layer that facilitates insurance eligibility quotes.",
+      "stack": ["Node.js", "TypeScript"]
+    }
+  ]
+}
