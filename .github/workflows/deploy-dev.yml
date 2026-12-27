@@ -70,7 +70,8 @@ jobs:
         env:
           SITE_URL: ${{ vars.SITE_URL }}
         run: |
-          for path in / /llms.txt /sitemap.xml; do
+          : "${SITE_URL:?SITE_URL variable is not set on this environment}"
+          for path in / /work/ /llms.txt /sitemap.xml; do
             curl --fail --silent --show-error --location --retry 5 --retry-delay 5 --retry-all-errors --output /dev/null "$SITE_URL$path"
             echo "ok $SITE_URL$path"
           done
