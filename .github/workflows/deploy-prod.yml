@@ -6,83 +6,55 @@ on:
       - main
 
 permissions:
-  contents: write
+  contents: read
   id-token: write
-
-env:
-  AWS_REGION: ${{ secrets.AWS_REGION }}
-  S3_BUCKET_NAME: ${{ secrets.S3_BUCKET_NAME_PROD }}
-  CLOUDFRONT_DISTRIBUTION_ID: ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID_PROD }}
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
-          fetch-depth: 0  # Needed for semantic-release to analyze commits
+          fetch-depth: 0  # build.mjs reads git history for sitemap lastmod
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: '20.x'
-          cache: npm
+          node-version-file: .node-version
 
-      - name: Install dependencies
-        run: npm ci
+      - name: Build site
+        run: node build.mjs
 
-      - name: Run linting
-        run: npm run lint
-
-      - name: Build application
-        run: npm run build
+      - name: Verify build
+        run: node scripts/verify.mjs
 
       - name: Upload build artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: build-artifacts
           path: out/
           retention-days: 1
 
-  release:
-    runs-on: ubuntu-latest
-    needs: build
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20.x'
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Run semantic-release
-        run: npx semantic-release
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
   deploy-to-prod:
     runs-on: ubuntu-latest
-    needs: release
+    needs: build
     environment: prod
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      S3_BUCKET_NAME: ${{ vars.S3_BUCKET_NAME_PROD }}
+      CLOUDFRONT_DISTRIBUTION_ID: ${{ vars.CLOUDFRONT_DISTRIBUTION_ID_PROD }}
     steps:
       - name: Download build artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: build-artifacts
           path: out/
 
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@v6
         with:
-          role-to-assume: ${{ secrets.AWS_ROLE_ARN_PROD }}
+          role-to-assume: ${{ vars.AWS_ROLE_ARN_PROD }}
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Sync files to S3 bucket
@@ -94,6 +66,24 @@ jobs:
           aws cloudfront create-invalidation --distribution-id ${{ env.CLOUDFRONT_DISTRIBUTION_ID }} --paths "/*"
 
       - name: Health check
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
         run: |
-          # Optional: Add health check logic here
-          echo "Deployment completed successfully"
+          : "${SITE_URL:?SITE_URL variable is not set on this environment}"
+          for path in / /work/ /llms.txt /sitemap.xml; do
+            curl --fail --silent --show-error --location --retry 5 --retry-delay 5 --retry-all-errors --output /dev/null "$SITE_URL$path"
+            echo "ok $SITE_URL$path"
+          done
+
+  tag:
+    runs-on: ubuntu-latest
+    needs: deploy-to-prod
+    permissions:
+      contents: write
+    steps:
+      - name: Create deploy tag and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$(date -u +%Y%m%d)-${GITHUB_SHA::7}"
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$tag" --generate-notes
