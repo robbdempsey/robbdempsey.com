@@ -59,10 +59,10 @@
       "startYear": 2024,
       "months": 36,
       "ongoing": true,
-      "aiEngineeringFromMonth": 14,
+      "aiEngineeringFromMonth": 18,
       "aiAssisted": { "fromMonth": 12, "toMonth": 22 },
-      "summary": "Full-stack work from January 2024, then AI engineering from March 2025. Built agents, RAG, MCP servers and LLM-driven automated pipelines. AI-assisted development throughout 2025 until November.",
-      "stack": ["TypeScript", "C#", "Python", "Agents", "RAG", "MCP", "LLM pipelines"]
+      "summary": "Helped transition older technologies to new and then empowered the organization with Agentic knowledge graphs.",
+      "stack": ["TypeScript", "C#", "Python", "Bedrock", "Kong", "Langchain", "Langraph", "Neo4j", "Redis", "MemoryDB", "RAG", "MCP", "LLM pipelines", "Claude Models", "Copilot", "Copilot Studio"]
     },
     {
       "label": "Parking Management Platform",
@@ -71,7 +71,7 @@
       "months": 18,
       "aiAssisted": { "fromMonth": 6, "toMonth": 18 },
       "summary": "Built an accounting system that reconciled every parked vehicle, contract and reservation, integrated with Sage Accounting. Delivered the first reconciled reporting for clients. AI-assisted development for the last 12 months.",
-      "stack": ["TypeScript", "AWS", "Sage Accounting"]
+      "stack": ["TypeScript", "AWS", "Sage Accounting", "Copilot"]
     },
     {
       "label": "E-commerce Product Discovery",
