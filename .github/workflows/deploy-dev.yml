@@ -1,9 +1,6 @@
 name: Deploy to DEV
 
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
     inputs:
       branch:
@@ -19,7 +16,6 @@ permissions:
 env:
   AWS_REGION: ${{ secrets.AWS_REGION }}
   S3_BUCKET_NAME: ${{ secrets.S3_BUCKET_NAME_DEV }}
-  CLOUDFRONT_DISTRIBUTION_ID: ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID_DEV }}
 
 jobs:
   build:
@@ -28,15 +24,19 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.branch || github.ref_name }}
+          ref: ${{ github.event.inputs.branch }}
+          fetch-depth: 0  # build.mjs reads git history for sitemap lastmod
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '26.x'
+          node-version-file: .node-version
 
       - name: Build site
         run: node build.mjs
+
+      - name: Verify build
+        run: node scripts/verify.mjs
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
@@ -66,11 +66,11 @@ jobs:
         run: |
           aws s3 sync out/ s3://${{ env.S3_BUCKET_NAME }} --delete --exact-timestamps
 
-      # - name: Create CloudFront invalidation
-      #   run: |
-      #     aws cloudfront create-invalidation --distribution-id ${{ env.CLOUDFRONT_DISTRIBUTION_ID }} --paths "/*"
-
       - name: Health check
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
         run: |
-          # Optional: Add health check logic here
-          echo "Deployment completed successfully"
+          for path in / /llms.txt /sitemap.xml; do
+            curl --fail --silent --show-error --location --retry 5 --retry-delay 5 --retry-all-errors --output /dev/null "$SITE_URL$path"
+            echo "ok $SITE_URL$path"
+          done
