@@ -1,0 +1,195 @@
+<!doctype html>
+<!--
+PROTOTYPE - throwaway. Question: what should the Tufte-style career timeline look like?
+Three structurally different variants, switch with the bottom bar, ?variant=A|B|C, or arrow keys.
+Dates for contract roles are ASSUMED (work.ts only has durations); AI entries are PLACEHOLDERS.
+Open this file directly in a browser. No dependencies.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robb Dempsey | AI Engineer &amp; Consultant (PROTOTYPE)</title>
+<style>
+  :root{--bg:#002b36;--bg2:#073642;--mute:#586e75;--body:#839496;--em:#93a1a1;--yellow:#b58900;--orange:#cb4b16;--red:#dc322f;--magenta:#d33682;--violet:#6c71c4;--blue:#268bd2;--cyan:#2aa198;--green:#859900}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--body);font:17px/1.55 Georgia,"Iowan Old Style",serif}
+  main{max-width:980px;margin:0 auto;padding:48px 24px 120px}
+  h1{color:var(--em);font-size:2.2rem;margin:0;font-weight:normal;letter-spacing:.01em}
+  .sub{color:var(--body);margin:.25rem 0 0}
+  .meta{color:var(--mute);font:.8rem ui-monospace,Menlo,monospace;margin:.25rem 0 2.5rem}
+  h2{color:var(--em);font-weight:normal;font-size:1.15rem;margin:2.5rem 0 .25rem}
+  .cap{color:var(--mute);font-size:.85rem;margin:0 0 1rem}
+  svg{width:100%;height:auto;display:block;overflow:visible}
+  svg text{font-family:ui-monospace,Menlo,monospace;font-size:11px;fill:var(--body)}
+  svg .em{fill:var(--em)} svg .mute{fill:var(--mute)} svg .ai{fill:var(--yellow)}
+  table{border-collapse:collapse;width:100%;font-size:.9rem}
+  td,th{padding:.45rem .6rem .45rem 0;vertical-align:middle;text-align:left;border-bottom:1px solid var(--bg2)}
+  th{color:var(--mute);font:normal .75rem ui-monospace,Menlo,monospace}
+  td.ai-t{color:var(--yellow)} td.n{color:var(--em)} td.t{color:var(--mute);font:.78rem ui-monospace,Menlo,monospace}
+  .proto{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#fdf6e3;color:#002b36;border-radius:999px;padding:6px 10px;display:flex;gap:12px;align-items:center;font:600 13px ui-monospace,Menlo,monospace;box-shadow:0 4px 18px #0008;z-index:9}
+  .proto button{border:0;background:#eee8d5;border-radius:999px;width:28px;height:28px;cursor:pointer;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Robb Dempsey</h1>
+  <p class="sub">AI engineer &amp; consultant. Former CTO. 20+ years across 7 industries.</p>
+  <p class="meta">Nashville Metro Area &middot; github.com/robbdempsey &middot; linkedin.com/in/robbdempsey</p>
+  <div id="view"></div>
+</main>
+<div class="proto"><button id="prev">&larr;</button><span id="label"></span><button id="next">&rarr;</button></div>
+
+<script>
+// ---- stub data (decimal years). ASSUMED dates; AI rows are placeholders ----
+const N='http://www.w3.org/2000/svg';
+const roles=[
+ {n:'Solid Earth',t:'CTO',s:2011.17,e:2015.17,k:'fte',tech:['C#','Angular','Node.js']},
+ {n:'Fishbowl',t:'Dev Manager',s:2003.33,e:2011.17,k:'fte',tech:['C#','ASP.net','Perl']},
+ {n:'MessageMedia',t:'Consultant',s:2000.58,e:2002.17,k:'fte',tech:[]},
+ {n:'Health Insurance',t:'Backend',s:2015.25,e:2015.75,k:'contract',tech:['Node.js','TypeScript']},
+ {n:'Gaming Platform',t:'Full-stack',s:2015.75,e:2016.0,k:'contract',tech:['React','Next.js','Stripe']},
+ {n:'Human Capital Mgmt',t:'Backend',s:2016.0,e:2017.5,k:'contract',tech:['React','Node.js','PostgreSQL','Docker']},
+ {n:'Medical Device Supply',t:'Backend',s:2017.5,e:2018.5,k:'contract',tech:['Scala']},
+ {n:'Library Mgmt System',t:'Full-stack',s:2018.5,e:2019.0,k:'contract',tech:['React','Node.js','AWS','PostgreSQL','TypeScript']},
+ {n:'Fintech Billing',t:'Full-stack',s:2019.0,e:2021.0,k:'contract',tech:['React','Node.js','AWS','GraphQL','Serverless']},
+ {n:'E-commerce Discovery',t:'Full-stack',s:2021.0,e:2023.0,k:'contract',tech:['React','TypeScript','PostgreSQL','GraphQL','Elasticsearch','Redis']},
+ {n:'[placeholder] RAG assistant',t:'AI engineer',s:2023.0,e:2024.5,k:'ai',tech:['LLM','RAG','Python','TypeScript']},
+ {n:'[placeholder] Agent workflows',t:'AI engineer',s:2024.5,e:2026.9,k:'ai',tech:['LLM','Agents','MCP','TypeScript','Python']},
+];
+const X0=2000,X1=2027;
+const col={fte:'#586e75',contract:'#268bd2',ai:'#b58900'};
+const el=(t,a={},txt)=>{const e=document.createElementNS(N,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e};
+const sx=(y,w,l=0)=>l+(y-X0)/(X1-X0)*w;
+function axis(svg,w,h,l){ // direct-labelled year ticks, no gridlines
+  for(let y=2000;y<=2025;y+=5){svg.append(el('text',{x:sx(y,w,l),y:h+14,class:'mute','text-anchor':'middle'},y))}
+  svg.append(el('line',{x1:l,x2:l+w,y1:h,y2:h,stroke:'#586e75','stroke-width':1}));
+}
+const aiMark=(svg,w,h,l)=>{svg.append(el('line',{x1:sx(2023,w,l),x2:sx(2023,w,l),y1:0,y2:h,stroke:'#b58900','stroke-dasharray':'2 3'}));svg.append(el('text',{x:sx(2023,w,l)-4,y:10,class:'ai','text-anchor':'end'},'LLM era'))};
+
+// ---- Variant A: swim-lane gantt, rows = roles, direct labels ----
+function A(){
+  const rows=[...roles].sort((a,b)=>a.s-b.s),rh=24,L=210,W=700,H=rows.length*rh;
+  const svg=el('svg',{viewBox:`0 0 ${L+W+20} ${H+28}`});
+  rows.forEach((r,i)=>{const y=i*rh+4;
+    svg.append(el('text',{x:L-10,y:y+11,'text-anchor':'end',class:r.k=='ai'?'ai':'em'},r.n));
+    svg.append(el('rect',{x:sx(r.s,W,L),y:y+2,width:Math.max(3,sx(r.e,W,L)-sx(r.s,W,L)),height:10,fill:col[r.k]}));
+    svg.append(el('text',{x:sx(r.e,W,L)+6,y:y+11,class:'mute'},r.t));});
+  aiMark(svg,W,H,L);axis(svg,W,H,L);
+  return `<h2>Career timeline</h2><p class="cap">One row per engagement. Bar = duration; label = role. Grey: employment, blue: contract, yellow: AI.</p>`+svg.outerHTML;
+}
+
+// ---- Variant B: table with word-sized sparkbars (data-dense, text first) ----
+function B(withAi=false){
+  const rows=[...roles].sort((a,b)=>b.s-a.s),W=170,rh=16;
+  const spark=r=>{const s=el('svg',{viewBox:`0 0 ${W} ${rh}`,width:W,height:rh,style:'width:'+W+'px'});
+    s.append(el('line',{x1:0,x2:W,y1:8,y2:8,stroke:'#073642'}));
+    if(withAi)s.append(el('line',{x1:sx(2023,W),x2:sx(2023,W),y1:0,y2:rh,stroke:'#b58900','stroke-dasharray':'2 2'}));
+    s.append(el('rect',{x:sx(r.s,W),y:4,width:Math.max(2,sx(r.e,W)-sx(r.s,W)),height:8,fill:col[r.k]}));return s.outerHTML};
+  const yr=r=>`${Math.floor(r.s)}&ndash;${r.e>2026?'now':Math.floor(r.e)}`;
+  return `<h2>Career timeline</h2><p class="cap">Sparkbars sit inside the table: every bar shares the 2000&ndash;2026 axis, so rows compare by eye.</p><table><tr><th>Engagement</th><th>Role</th><th>${X0} &rarr; ${X1-1}</th><th>Years</th><th>Stack</th></tr>`+
+   rows.map(r=>`<tr><td class="n">${r.n}</td><td class="t">${r.t}</td><td>${spark(r)}</td><td class="t">${yr(r)}</td><td class="t">${r.tech.join(', ')}</td></tr>`).join('')+`</table>`;
+}
+
+// ---- Variant C: small multiples, one strip per technology (shows the AI shift) ----
+function C(){
+  const techs={};roles.forEach(r=>r.tech.forEach(t=>(techs[t]??=[]).push(r)));
+  const names=Object.keys(techs).sort((a,b)=>Math.min(...techs[a].map(r=>r.s))-Math.min(...techs[b].map(r=>r.s)));
+  const rh=17,L=110,W=700,H=names.length*rh;
+  const svg=el('svg',{viewBox:`0 0 ${L+W+20} ${H+28}`});
+  names.forEach((t,i)=>{const y=i*rh+2,ai=techs[t].every(r=>r.k=='ai');
+    svg.append(el('text',{x:L-8,y:y+11,'text-anchor':'end',class:ai?'ai':'em'},t));
+    svg.append(el('line',{x1:L,x2:L+W,y1:y+8,y2:y+8,stroke:'#073642'}));
+    techs[t].forEach(r=>svg.append(el('rect',{x:sx(r.s,W,L),y:y+3,width:Math.max(3,sx(r.e,W,L)-sx(r.s,W,L)),height:10,fill:col[r.k]})))});
+  aiMark(svg,W,H,L);axis(svg,W,H,L);
+  return `<h2>Technology over time</h2><p class="cap">One strip per technology, ordered by first use. Each mark is an engagement where it was used.</p>`+svg.outerHTML;
+}
+
+// ---- Variant E: Option 1. Contracts are duration-only (no calendar); employment keeps real dates ----
+function E(){
+  const fmt=m=>m>=12&&m%12==0?`${m/12} yr${m>12?'s':''}`:m>12?`${(m/12).toFixed(1)} yrs`:`${m} mo`;
+  const con=roles.filter(r=>r.k!='fte').map(r=>({...r,mo:Math.round((r.e-r.s)*12)}));
+  const fte=roles.filter(r=>r.k=='fte').sort((a,b)=>b.s-a.s);
+  const W=170,rh=16,MAX=24;
+  const dur=r=>{const s=el('svg',{viewBox:`0 0 ${W} ${rh}`,width:W,height:rh,style:'width:'+W+'px'});
+    s.append(el('line',{x1:0,x2:W,y1:8,y2:8,stroke:'#073642'}));
+    s.append(el('rect',{x:0,y:4,width:Math.max(2,r.mo/MAX*W),height:8,fill:col[r.k]}));return s.outerHTML};
+  const cal=r=>{const s=el('svg',{viewBox:`0 0 ${W} ${rh}`,width:W,height:rh,style:'width:'+W+'px'});
+    s.append(el('line',{x1:0,x2:W,y1:8,y2:8,stroke:'#073642'}));
+    s.append(el('rect',{x:sx(r.s,W),y:4,width:Math.max(2,sx(r.e,W)-sx(r.s,W)),height:8,fill:col[r.k]}));return s.outerHTML};
+  const head=(a,b)=>`<table><tr><th>Engagement</th><th>Role</th><th>${a}</th><th>${b}</th><th>Stack</th></tr>`;
+  const t1=head('2000 &rarr; 2026','Years')+fte.map(r=>`<tr><td class="n">${r.n}</td><td class="t">${r.t}</td><td>${cal(r)}</td><td class="t">${Math.floor(r.s)}&ndash;${Math.floor(r.e)}</td><td class="t">${r.tech.join(', ')}</td></tr>`).join('')+'</table>';
+  const t2=head('Length (24 mo = full)','Duration')+[...con].sort((a,b)=>b.s-a.s).map(r=>`<tr><td class="${r.k=='ai'?'n ai-t':'n'}">${r.n}</td><td class="t">${r.t}</td><td>${dur(r)}</td><td class="t">${fmt(r.mo)}</td><td class="t">${r.tech.join(', ')}</td></tr>`).join('')+'</table>';
+  // tech strips: x = cumulative contract months (oldest first), not calendar
+  const seq=[...con].sort((a,b)=>a.s-b.s);let c=0;seq.forEach(r=>{r.o=c;c+=r.mo});
+  const techs={};seq.forEach(r=>r.tech.forEach(t=>(techs[t]??=[]).push(r)));
+  const names=Object.keys(techs).sort((a,b)=>techs[a][0].o-techs[b][0].o);
+  const L=110,CW=700,H=names.length*17,svg=el('svg',{viewBox:`0 0 ${L+CW+20} ${H+28}`}),sc=m=>L+m/c*CW;
+  names.forEach((t,i)=>{const y=i*17+2,ai=techs[t].every(r=>r.k=='ai');
+    svg.append(el('text',{x:L-8,y:y+11,'text-anchor':'end',class:ai?'ai':'em'},t));
+    svg.append(el('line',{x1:L,x2:L+CW,y1:y+8,y2:y+8,stroke:'#073642'}));
+    techs[t].forEach(r=>svg.append(el('rect',{x:sc(r.o),y:y+3,width:Math.max(3,sc(r.o+r.mo)-sc(r.o)),height:10,fill:col[r.k]})))});
+  const a0=seq.find(r=>r.k=='ai').o;
+  svg.append(el('line',{x1:sc(a0),x2:sc(a0),y1:0,y2:H,stroke:'#b58900','stroke-dasharray':'2 3'}));
+  svg.append(el('text',{x:sc(a0)-4,y:10,class:'ai','text-anchor':'end'},'AI work begins'));
+  for(let m=0;m<=c;m+=24)svg.append(el('text',{x:sc(m),y:H+14,class:'mute','text-anchor':'middle'},m/12+' yrs'));
+  svg.append(el('line',{x1:L,x2:L+CW,y1:H,y2:H,stroke:'#586e75'}));
+  return `<h2>Employment</h2><p class="cap">Real dates, shared 2000&ndash;2026 axis.</p>${t1}<h2>Contract engagements</h2><p class="cap">No dates. Bar length is duration on one scale, newest first.</p>${t2}<h2>Technology across contract work</h2><p class="cap">Horizontal axis is cumulative contract time (oldest to newest), not calendar years. Each mark is an engagement that used the technology.</p>`+svg.outerHTML;
+}
+
+// ---- Career arc variants F/G/H: era = role type. Year-level dates; AI start 2023 is a PLACEHOLDER ----
+const eras=[
+ {n:'Support & services engineer',s:2000.6,e:2002.2,lvl:1,k:'fte',note:'MessageMedia'},
+ {n:'Senior engineer to development manager',s:2003.3,e:2011.2,lvl:2,k:'fte',note:'Fishbowl: 18 to 150 people, $1M to $15M revenue'},
+ {n:'CTO',s:2011.2,e:2015.2,lvl:3,k:'fte',note:'Solid Earth: new product, +41% users'},
+ {n:'Independent full-stack engineer',s:2015.2,e:2023,lvl:2,k:'contract',note:'7 contract engagements, 7 industries'},
+ {n:'Lead AI engineer & consultant',s:2023,e:2026.9,lvl:2,k:'ai',note:'Leads agent, RAG and workflow-automation work'},
+];
+const eraCol={fte:'#586e75',contract:'#268bd2',ai:'#b58900'};
+
+// F: one proportional band, direct labels above/below (range-frame feel)
+function F(){
+  const L=10,W=940,B=60,svg=el('svg',{viewBox:`0 0 ${W+20} 150`});
+  eras.forEach((r,i)=>{const x=sx(r.s,W,L),w=sx(r.e,W,L)-x,up=i%2==0;
+    svg.append(el('rect',{x,y:B,width:w-2,height:18,fill:eraCol[r.k]}));
+    const lx=x,ly=up?B-12:B+36;
+    svg.append(el('line',{x1:lx+1,x2:lx+1,y1:up?B-8:B+18,y2:up?B:B+28,stroke:'#586e75'}));
+    svg.append(el('text',{x:lx+5,y:ly,class:r.k=='ai'?'ai':'em'},r.n));
+    svg.append(el('text',{x:lx+5,y:ly+(up?-13:13),class:'mute'},r.note))});
+  [2000,2005,2010,2015,2020,2025].forEach(y=>svg.append(el('text',{x:sx(y,W,L),y:B+14,class:'em','text-anchor':'middle',style:'fill:#002b36;font-size:10px'},y)));
+  return `<h2>Career arc</h2><p class="cap">One line, 2000 to now. Segment width is time; each label is the role type.</p>`+svg.outerHTML;
+}
+
+// G: step ladder, y = scope of responsibility (hands-on to leadership), x = years
+function G(){
+  const L=150,W=780,H=120,svg=el('svg',{viewBox:`0 0 ${L+W+20} ${H+30}`}),y=l=>H-l*34;
+  [['Leads the company',3],['Leads a team',2.0001],['Builds',1]].forEach(([t,l])=>svg.append(el('text',{x:L-10,y:y(Math.round(l))+4,'text-anchor':'end',class:'mute'},t)));
+  const lv=r=>r.n.startsWith('CTO')?3:(r.n.includes('manager')||r.n.startsWith('Lead'))?2:1;
+  let d='';eras.forEach((r,i)=>{const x1=sx(r.s,W,L),x2=sx(r.e,W,L),yy=y(lv(r));
+    svg.append(el('line',{x1,x2,y1:yy,y2:yy,stroke:eraCol[r.k],'stroke-width':5}));
+    svg.append(el('text',{x:x1+3,y:yy-10,class:r.k=='ai'?'ai':'em'},r.n));
+    if(i)svg.append(el('line',{x1,x2:x1,y1:y(lv(eras[i-1])),y2:yy,stroke:'#586e75'}))});
+  [2000,2005,2010,2015,2020,2025].forEach(yr=>svg.append(el('text',{x:sx(yr,W,L),y:H+22,class:'mute','text-anchor':'middle'},yr)));
+  return `<h2>Career arc</h2><p class="cap">Vertical position is scope of responsibility; the line steps up to CTO, then returns to hands-on building, now with AI.</p>`+svg.outerHTML;
+}
+
+// H: prose with inline sparkbars (Tufte "sparklines in text")
+function H(){
+  const W=90,sp=r=>{const s=el('svg',{viewBox:`0 0 ${W} 12`,width:W,height:12,style:'width:'+W+'px;display:inline-block;vertical-align:-1px'});
+    s.append(el('rect',{x:sx(r.s,W),y:1,width:Math.max(2,sx(r.e,W)-sx(r.s,W)),height:10,fill:eraCol[r.k]}));return s.outerHTML};
+  const c=r=>({fte:'#93a1a1',contract:'#268bd2',ai:'#b58900'}[r.k]);
+  return `<h2>Career arc</h2><p class="cap">Each sparkbar sits on the same 2000&ndash;2026 axis.</p><p style="font-size:1.1rem;line-height:2">`+
+   `Started as a <b style="color:${c(eras[0])}">${eras[0].n.toLowerCase()}</b> ${sp(eras[0])}, grew into a <b style="color:${c(eras[1])}">${eras[1].n.toLowerCase()}</b> ${sp(eras[1])} while the company scaled from 18 to 150 people, became <b style="color:${c(eras[2])}">CTO</b> ${sp(eras[2])}, then spent eight years as an <b style="color:${c(eras[3])}">${eras[3].n.toLowerCase()}</b> ${sp(eras[3])} across seven industries. Today: <b style="color:${c(eras[4])}">${eras[4].n.toLowerCase()}</b> ${sp(eras[4])}.</p>`;
+}
+
+const V={A:['A (swim-lane timeline)',A],B:['B (sparkbar table)',()=>B()],C:['C (tech small multiples)',C],D:['D = Option 2 (assumed calendar dates)',()=>B(true)+C()],E:['E = Option 1 (duration-only contracts)',E],F:['F (one-line era band)',F],G:['G (step ladder: scope over time)',G],H:['H (prose with inline sparkbars)',H]},keys=Object.keys(V);
+let cur=(new URLSearchParams(location.search).get('variant')||'A').toUpperCase();if(!V[cur])cur='A';
+function go(k){cur=k;const u=new URL(location);u.searchParams.set('variant',k);history.replaceState(null,'',u);
+  document.getElementById('view').innerHTML=V[k][1]();document.getElementById('label').textContent=V[k][0]}
+const step=d=>go(keys[(keys.indexOf(cur)+d+keys.length)%keys.length]);
+prev.onclick=()=>step(-1);next.onclick=()=>step(1);
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName)||e.target.isContentEditable)return;if(e.key=='ArrowLeft')step(-1);if(e.key=='ArrowRight')step(1)});
+go(cur);
+</script>
+</body>
+</html>

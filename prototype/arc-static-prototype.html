@@ -1,0 +1,94 @@
+<!doctype html>
+<!-- PROTOTYPE - throwaway. Question: do the two build-time SVGs (wide 900 / narrow 400) read well at the widths they will be shown? -->
+<html lang="en"><head><meta charset="utf-8"><title>Arc chart: static wide vs narrow (PROTOTYPE)</title>
+<style>
+  :root{--bg:#002b36;--bg2:#073642;--mute:#586e75;--body:#839496;--em:#93a1a1;--yellow:#b58900;--blue:#268bd2;--violet:#6c71c4}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--body);font:17px/1.6 Georgia,"Iowan Old Style",serif}
+  a{color:var(--blue);text-decoration:none} a:hover{text-decoration:underline}
+  h1,h2,h3{color:var(--em);font-weight:normal;margin:0}
+  .mono{font-family:ui-monospace,Menlo,monospace}
+  .mute{color:var(--mute)} .ai{color:var(--yellow)} .em{color:var(--em)}
+  nav a{margin-right:1.2rem;font:.85rem ui-monospace,Menlo,monospace;color:var(--body)} nav a.on{color:var(--em);border-bottom:1px solid var(--yellow)}
+  svg{width:100%;height:auto;display:block;overflow:visible} svg text{font-family:ui-monospace,Menlo,monospace;font-size:11px;fill:var(--body)}
+  svg .em{fill:var(--em)} svg .mute{fill:var(--mute)} svg .ai{fill:var(--yellow)}
+  table{border-collapse:collapse;width:100%;font-size:.9rem} td,th{padding:.45rem .6rem .45rem 0;border-bottom:1px solid var(--bg2);text-align:left;vertical-align:middle}
+  th{color:var(--mute);font:normal .75rem ui-monospace,Menlo,monospace} td.t{color:var(--mute);font:.78rem ui-monospace,Menlo,monospace}
+  .sec{margin:3rem 0 0} .sec>h2{font-size:1.1rem;margin-bottom:.6rem}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem} @media(max-width:760px){.grid3{grid-template-columns:1fr}}
+  .grid3 h3{font-size:1rem} .grid3 p{font-size:.9rem;margin:.3rem 0}
+  .proto{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#fdf6e3;color:#002b36;border-radius:999px;padding:6px 10px;display:flex;gap:12px;align-items:center;font:600 13px ui-monospace,Menlo,monospace;box-shadow:0 4px 18px #0008;z-index:9}
+  .proto button{border:0;background:#eee8d5;border-radius:999px;width:28px;height:28px;cursor:pointer;font-size:14px}
+  /* A */ .A main{max-width:1060px;margin:0 auto;padding:40px 24px 140px;display:grid;grid-template-columns:minmax(0,680px) 260px;column-gap:48px}
+  .A header,.A .sec,.A .full{grid-column:1} .A .side{grid-column:2;font-size:.8rem;color:var(--mute);font-family:ui-monospace,Menlo,monospace;line-height:1.5}
+  .A h1{font-size:2.4rem} @media(max-width:900px){.A main{display:block}.A .side{margin:.5rem 0}}
+  /* B */ .B main{display:grid;grid-template-columns:300px 1fr;min-height:100vh} .B aside{position:sticky;top:0;height:100vh;padding:40px 28px;background:var(--bg2);display:flex;flex-direction:column;gap:1rem}
+  .B section.c{padding:40px 48px 140px;max-width:860px} .B h1{font-size:1.9rem;line-height:1.2} @media(max-width:820px){.B main{display:block}.B aside{position:static;height:auto}.B section.c{padding:24px}}
+  /* C */ .C{font-family:ui-monospace,Menlo,monospace;font-size:14px} .C main{max-width:900px;margin:0 auto;padding:32px 24px 140px} .C h1{font-size:1.5rem}
+  .C .term{background:var(--bg2);border:1px solid #0a4351;border-radius:6px;padding:14px 16px;margin:1rem 0;white-space:pre-wrap} .C .p{color:var(--yellow)}
+</style>
+<style>body{padding:24px 24px 80px} .f{margin:0 0 2.2rem} .f h2{font:.8rem ui-monospace,Menlo,monospace;color:var(--yellow);margin:0 0 .4rem} .box{outline:1px dashed #586e75}</style></head>
+<body><h1 style="margin-bottom:1.5rem">Career arc: two static SVGs (CSS picks one by width)</h1><div id="out"></div>
+<script>
+const N='http://www.w3.org/2000/svg';
+const el=(t,a={},x)=>{const e=document.createElementNS(N,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;return e};
+const X0=2000,X1=2027,sx=(y,w,l=0)=>l+(y-X0)/(X1-X0)*w;
+const col={fte:'#586e75',contract:'#268bd2',ai:'#b58900'};
+const eras=[
+ {n:'Support & services engineer',s:2000.6,e:2002.2,k:'fte',note:'MessageMedia'},
+ {n:'Senior engineer to development manager',s:2003.3,e:2011.2,k:'fte',note:'Fishbowl: 18 to 150 people, $1M to $15M'},
+ {n:'CTO',s:2011.2,e:2015.2,k:'fte',note:'Solid Earth: new product, +41% users'},
+ {n:'Independent full-stack engineer',s:2015.2,e:2023,k:'contract',note:'7 contracts, 7 industries'},
+ {n:'Lead AI engineer & consultant',s:2023,e:2026.9,k:'ai',note:'AI-assisted from 2023, then AI engineering'},
+];
+const contracts=[ // [label, role, months, stack, aiEngFromMonth|null, assistedFromMonth|null]. Months from work.ts, except [placeholder] rows and the E-commerce split (last 8 of 24 AI-assisted)
+ ['Fundraising Platform','Lead AI engineer',36,'TypeScript, C#, Python, agents, RAG, MCP, LLM pipelines',14,12,22,true],
+ ['Parking Management Platform','Full-stack engineer',18,'TypeScript, AWS, Sage Accounting',null,6],
+ ['E-commerce Product Discovery','Full-stack engineer',24,'React, TypeScript, PostgreSQL, GraphQL, Elasticsearch, Redis, ChatGPT',null,16],
+ ['Financial Technology Platform','Full-stack engineer',24,'React, Node.js, AWS, GraphQL, DynamoDB',null,null],
+ ['Library Management System','Full-stack engineer',6,'React, Node.js, AWS, PostgreSQL',null,null],
+ ['Medical Device Supply Platform','Backend engineer',12,'Scala, REST',null,null],
+ ['Human Capital Management','Backend engineer',18,'React, Node.js, PostgreSQL, Docker',null,null],
+ ['Gaming Platform','Full-stack engineer',3,'React, Next.js, Stripe',null,null],
+ ['Health Insurance','Backend engineer',6,'Node.js, TypeScript',null,null],
+];
+const employment=[
+ ['Solid Earth','Chief Technology Officer','2011 to 2015','Turned around product development and led a new product nominated for two industry innovation awards: first new revenue in 4 years, 41% user growth. Acquired in 2017.'],
+ ['Fishbowl','Senior Engineer to Development Manager','2003 to 2011','Scaled from 18 to 150 employees and $1M to $15M revenue. My 13-person team\'s last product grew revenue 30% for four straight years. Acquired in 2017 by STG Partners.'],
+ ['MessageMedia','Professional Services Engineer / Consultant','2000 to 2002','Implemented and supported the UnityMail email marketing platform for US and European clients; built an upsell product that produced top-line revenue.'],
+];
+const services=[
+ ['AI engineering','Agents, RAG and LLM integrations taken from prototype to production.'],
+ ['Workflow automation','Replace manual, multi-step back-office work with reliable, observable automation.'],
+ ['Fractional CTO','Part-time technical leadership: architecture, hiring, delivery. Former CTO, 20+ years.'],
+];
+
+function arc(total){
+  const CH=6.7,L=10,W=total-20;
+  if(total<640){ // narrow: one row per era, bar on a shared track, label beneath
+    const rh=44,svg=el('svg',{viewBox:`0 0 ${total} ${eras.length*rh+16}`,role:'img','aria-label':'Career arc 2000 to now'});
+    eras.forEach((r,i)=>{const y=i*rh,x=sx(r.s,W,L),w=sx(r.e,W,L)-x;
+      svg.append(el('line',{x1:L,x2:L+W,y1:y+8,y2:y+8,stroke:'#073642'}));
+      svg.append(el('rect',{x,y:y+2,width:Math.max(3,w),height:12,fill:col[r.k]}));
+      svg.append(el('text',{x:L,y:y+28,class:r.k=='ai'?'ai':'em'},r.n));
+      svg.append(el('text',{x:L,y:y+40,class:'mute'},r.note))});
+    return svg.outerHTML;
+  }
+  const B=90,svg=el('svg',{viewBox:`0 0 ${total} 200`,role:'img','aria-label':'Career arc 2000 to now'});
+  const lanes=[[],[],[],[]],lane=[ // [up?, extra offset]
+    [true,0],[false,0],[true,30],[false,30]];
+  eras.forEach(r=>{const x=sx(r.s,W,L),w=sx(r.e,W,L)-x,len=Math.max(r.n.length,r.note.length)*CH,flip=x+5+len>total; // keep labels inside the chart
+    const a=flip?total-len:x+5,e=flip?total:x+5+len;
+    let li=lanes.findIndex(l=>l.every(([a2,e2])=>a>e2+12||e<a2-12));if(li<0)li=lanes.length-1;lanes[li].push([a,e]);
+    const [up,off]=lane[li],ly=up?B-12-off:B+36+off,tx=flip?total:x+5,anchor=flip?'end':'start';
+    svg.append(el('rect',{x,y:B,width:Math.max(3,w-2),height:18,fill:col[r.k]}));
+    svg.append(el('line',{x1:x+1,x2:x+1,y1:up?B-8-off:B+18,y2:up?B:B+28+off,stroke:'#586e75'}));
+    svg.append(el('text',{x:tx,y:ly,'text-anchor':anchor,class:r.k=='ai'?'ai':'em'},r.n));
+    svg.append(el('text',{x:tx,y:ly+(up?-13:13),'text-anchor':anchor,class:'mute'},r.note))});
+  [2000,2005,2010,2015,2020,2025].forEach(y=>svg.append(el('text',{x:sx(y,W,L),y:B+14,'text-anchor':'middle',style:'fill:#002b36;font-size:10px'},y)));
+  return svg.outerHTML;
+}
+
+const frames=[['WIDE svg (viewBox 900) shown in a 900px column',900,900],['WIDE svg (viewBox 900) shown at the 760px breakpoint (scaled 0.84x)',900,760],['NARROW svg (viewBox 400) in a 360px phone column (scaled 0.9x)',400,360],['NARROW svg (viewBox 400) at max-width 480px (scaled 1.2x, widest it is ever shown)',400,480]];
+document.getElementById('out').innerHTML=frames.map(f=>`<div class="f"><h2>${f[0]}</h2><div class="box" style="width:${f[2]}px;max-width:100%">${arc(f[1])}</div></div>`).join('');
+</script></body></html>
